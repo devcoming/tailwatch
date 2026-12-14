@@ -63,3 +63,26 @@ test("card renders: SVG carries the numbers, PNG has a valid header", () => {
 test("Exit link puts the token mint in the Jupiter URL", () => {
   assert.ok(jupiterExitUrl("MINT123").includes("MINT123"));
 });
+
+import { renderTokenCardPng, renderTokenCardSvg } from "../src/card";
+import { buildVerdictFromFacts } from "../src/scout";
+
+test("token card renders for any token: risk, flags and the exit ladder", () => {
+  const v = buildVerdictFromFacts({
+    mint: "7hCjQdPdMjqK8oNsJ9WkwVcVddx2LdXCd1JzH4DWpump", symbol: "ROBLOXPAD", name: "Roblox Pad",
+    liquidityUsd: 25_700, volume24hUsd: 584_100, fdvUsd: 1_400_000, top4Pct: 34,
+    mintAuthority: null, freezeAuthority: null, authorityKnown: true, oldestPoolAgeDays: 2,
+  });
+  const svg = renderTokenCardSvg(v);
+  assert.ok(svg.includes("ROBLOXPAD") && svg.includes("IF YOU SOLD") && svg.includes("$100K"));
+  assert.deepEqual([...renderTokenCardPng(v).subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+});
+
+test("token card still renders when CoinGecko has no liquidity data", () => {
+  const v = buildVerdictFromFacts({
+    mint: "M", symbol: "", name: "", liquidityUsd: null, volume24hUsd: null, fdvUsd: null, top4Pct: null,
+    mintAuthority: null, freezeAuthority: null, authorityKnown: false, oldestPoolAgeDays: null,
+  });
+  assert.ok(renderTokenCardSvg(v).includes("No liquidity data"));
+  assert.ok(renderTokenCardPng(v).length > 1000);
+});

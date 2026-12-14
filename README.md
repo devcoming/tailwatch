@@ -41,6 +41,26 @@ For every holding we estimate what a market sell of the whole position would ret
 - Alerts on wallet positions get an **Exit via Jupiter** button that opens the swap page with the token and USDC preselected. You sign it yourself; the bot never touches funds. The link format is `JUPITER_SWAP_URL` (default `https://jup.ag/swap/{input}-{output}`); tap it once with a real token to confirm it opens correctly.
 - The card is drawn in code (`src/card.ts`, `@resvg/resvg-js`, bundled Inter font in `assets/fonts`), so it needs no image-AI key and prints exact numbers.
 
+## Running it 24/7
+
+The bot only works while its process is running. On your laptop that stops when it sleeps or shuts down.
+Move it to an always-on machine:
+
+1. **Container host** (Railway, Render, Fly.io): connect this GitHub repo, set the variables from `.env.example`
+   in the host's settings (never commit `.env`), and attach a **persistent volume mounted at `/data`**.
+   Without a volume, the database resets on every deploy and the rules lose the history they need.
+2. **VPS** (any small Linux server): install Node 22+, clone the repo, create `.env`, then
+   `npm ci && npx pm2 start "npm start" --name tailwatch && npx pm2 save`.
+3. A `Dockerfile` is included: `docker build -t tailwatch . && docker run -d --env-file .env -v tailwatch-data:/data tailwatch`.
+
+Serverless hosts such as Vercel cannot run this bot, because it needs one long-running process.
+
+## Cards for any address
+
+`/card <address>` or simply pasting an address into the chat returns an image:
+a **wallet** gets paper value vs. realistic exit value; a **token** gets a risk badge, key numbers, red flags and an
+exit ladder ("if you sold $100 / $1K / $10K / $100K, you'd get about…").
+
 ## Rule thresholds (all overridable via env, see `src/config.ts`)
 
 - Liquidity down 40%+ in 3h **and** $5,000+ lost (critical at 60%+)

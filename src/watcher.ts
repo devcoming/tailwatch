@@ -64,7 +64,7 @@ export class Watcher {
    * run fixed rules, and send alerts. Shared across users, so two wallets holding the
    * same coin cost one CoinGecko lookup.
    */
-  async scan(watches: Watch[]): Promise<ScanRow[]> {
+  async scan(watches: Watch[], opts: { alert?: boolean } = {}): Promise<ScanRow[]> {
     if (!watches.length) return [];
     const now = this.clock();
 
@@ -169,7 +169,7 @@ export class Watcher {
         const exitHit = evaluateExitCost(valueUsd, snap, liqBase.get(t.mint) ?? null);
         if (exitHit) toSend.push(exitHit);
       }
-      for (const hit of toSend) await this.maybeAlert(t, snap, hit, now, exit);
+      if (opts.alert !== false) for (const hit of toSend) await this.maybeAlert(t, snap, hit, now, exit);
     }
 
     this.store.pruneSnapshots(now - config.snapshotRetentionSec);

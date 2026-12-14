@@ -1,7 +1,7 @@
 // Offline demo: no API keys, no network. Replays a token whose liquidity collapses, prints the alert
 // as Telegram would show it, then builds the "paper value vs. realistic exit" portfolio and wallet card.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { renderCardPng } from "./card";
+import { renderCardPng, renderTokenCardPng } from "./card";
 import { config } from "./config";
 import { openDb, Store } from "./db";
 import { NoopLikeLLM } from "./demo-llm";
@@ -68,7 +68,17 @@ const portfolio = buildPortfolioFromPositions("7xKXtg2CW87d97TXJSDpbD5jBkheTqA83
 console.log(strip(renderPortfolio(portfolio)));
 mkdirSync("data", { recursive: true });
 writeFileSync("data/demo-card.png", renderCardPng(portfolio));
-console.log("\nWallet card written to data/demo-card.png\n--------------------------------\n");
+writeFileSync(
+  "data/demo-token-card.png",
+  renderTokenCardPng(
+    buildVerdictFromFacts({
+      mint: MINT, symbol: "DEMO", name: "Demo Token", liquidityUsd: 25_700, volume24hUsd: 584_100, fdvUsd: 1_400_000,
+      top4Pct: 34, mintAuthority: "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin", freezeAuthority: null,
+      authorityKnown: true, oldestPoolAgeDays: 2,
+    }),
+  ),
+);
+console.log("\nCards written to data/demo-card.png and data/demo-token-card.png\n--------------------------------\n");
 
 console.log(
   strip(
