@@ -80,6 +80,12 @@ A rule is skipped, not guessed, when there is no honest snapshot from that far b
 - **Verified against CoinGecko docs:** the `tokens/multi` endpoint, pro base URL, and `x-cg-pro-api-key` header.
 - **Not verified here (no network in the build sandbox):** live calls to CoinGecko, Solana RPC and Telegram, and the `pool_created_at` field. Run `/token <mint>` once with real keys and check the output before relying on it.
 - If your key is on a different plan host, change `COINGECKO_BASE_URL` and `COINGECKO_KEY_HEADER`.
+- 
+How CoinGecko API is used
+Tailwatch uses CoinGecko onchain data as its core signal source. It polls the Solana onchain token endpoints (tokens/multi in batches, and token top pools for Scout) for liquidity reserves, volume and holder metrics, snapshots them in SQLite, and compares each snapshot against history to detect deterioration — liquidity drops, volume collapse and concentration rises — rather than just reporting a price.
+
+How Solana is used
+Tailwatch monitors Solana wallets and tokens. Via a Solana RPC it reads wallet holdings, mint/freeze authority and top-holder concentration, alongside CoinGecko's Solana onchain data, and alerts when authority or concentration changes put a holding at risk.
 
 ## Next up
 
